@@ -20,7 +20,14 @@ import androidx.room.RoomDatabase
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
-    // DAOs are added in the next step, e.g. abstract fun milestoneDao(): MilestoneDao
+    abstract fun projectDao(): ProjectDao
+    abstract fun objectiveDao(): ObjectiveDao
+    abstract fun milestoneDao(): MilestoneDao
+    abstract fun meetingDao(): MeetingDao
+    abstract fun actionPointDao(): ActionPointDao
+    abstract fun noteDao(): NoteDao
+    abstract fun riskDao(): RiskDao
+    abstract fun resourceDao(): ResourceDao
 
     companion object {
         @Volatile
