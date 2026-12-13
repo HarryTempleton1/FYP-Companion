@@ -24,7 +24,11 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.example.fypcompanion.ui.meetings.MeetingsScreen
 import com.example.fypcompanion.ui.milestones.MilestonesScreen
+import com.example.fypcompanion.ui.more.MoreScreen
+import com.example.fypcompanion.ui.notes.NotesScreen
+import com.example.fypcompanion.ui.risks.RisksScreen
 
 private data class TopLevelDestination(
     val route: String,
@@ -40,6 +44,9 @@ private val destinations = listOf(
     TopLevelDestination("more", "More", Icons.Filled.MoreVert)
 )
 
+// Screens reached from the More tab; the More tab stays highlighted while on them.
+private val moreRoutes = setOf("risks", "resources", "profile")
+
 @Composable
 fun AppNavigation() {
     val navController = rememberNavController()
@@ -51,7 +58,8 @@ fun AppNavigation() {
             NavigationBar {
                 destinations.forEach { destination ->
                     NavigationBarItem(
-                        selected = currentRoute == destination.route,
+                        selected = currentRoute == destination.route ||
+                            (destination.route == "more" && currentRoute in moreRoutes),
                         onClick = {
                             navController.navigate(destination.route) {
                                 popUpTo(navController.graph.findStartDestination().id) {
@@ -75,9 +83,12 @@ fun AppNavigation() {
         ) {
             composable("dashboard") { PlaceholderScreen("Dashboard") }
             composable("milestones") { MilestonesScreen() }
-            composable("meetings") { PlaceholderScreen("Meetings") }
-            composable("notes") { PlaceholderScreen("Notes") }
-            composable("more") { PlaceholderScreen("More (Risks, Resources, Profile)") }
+            composable("meetings") { MeetingsScreen() }
+            composable("notes") { NotesScreen() }
+            composable("more") { MoreScreen(onNavigate = { navController.navigate(it) }) }
+            composable("risks") { RisksScreen() }
+            composable("resources") { PlaceholderScreen("Resources") }
+            composable("profile") { PlaceholderScreen("Project profile") }
         }
     }
 }
