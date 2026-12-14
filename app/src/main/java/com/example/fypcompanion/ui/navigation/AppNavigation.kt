@@ -28,6 +28,8 @@ import com.example.fypcompanion.ui.meetings.MeetingsScreen
 import com.example.fypcompanion.ui.milestones.MilestonesScreen
 import com.example.fypcompanion.ui.more.MoreScreen
 import com.example.fypcompanion.ui.notes.NotesScreen
+import com.example.fypcompanion.ui.profile.ProfileScreen
+import com.example.fypcompanion.ui.resources.ResourcesScreen
 import com.example.fypcompanion.ui.risks.RisksScreen
 
 private data class TopLevelDestination(
@@ -87,8 +89,8 @@ fun AppNavigation() {
             composable("notes") { NotesScreen() }
             composable("more") { MoreScreen(onNavigate = { navController.navigate(it) }) }
             composable("risks") { RisksScreen() }
-            composable("resources") { PlaceholderScreen("Resources") }
-            composable("profile") { PlaceholderScreen("Project profile") }
+            composable("resources") { ResourcesScreen() }
+            composable("profile") { ProfileScreen() }
         }
     }
 }
@@ -96,6 +98,6 @@ fun AppNavigation() {
 @Composable
 private fun PlaceholderScreen(name: String) {
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text("$name ")
+        Text("$name - coming soon")
     }
 }
