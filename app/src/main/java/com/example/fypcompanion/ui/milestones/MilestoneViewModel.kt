@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.fypcompanion.data.AppDatabase
 import com.example.fypcompanion.data.Milestone
 import com.example.fypcompanion.data.MilestoneRepository
+import com.example.fypcompanion.reminders.ReminderScheduler
 import com.example.fypcompanion.util.ProgressCalculator
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -40,15 +41,26 @@ class MilestoneViewModel(application: Application) : AndroidViewModel(applicatio
     fun addMilestone(title: String, description: String, dueDate: Long) {
         if (title.isBlank()) return
         viewModelScope.launch {
-            repository.save(Milestone(title = title.trim(), description = description.trim(), dueDate = dueDate))
+            val id = repository.save(
+                Milestone(title = title.trim(), description = description.trim(), dueDate = dueDate)
+            ).toInt()
+            ReminderScheduler.schedule(getApplication<Application>(), id, dueDate)
         }
     }
 
     fun toggleComplete(milestone: Milestone) {
-        viewModelScope.launch { repository.setComplete(milestone, !milestone.isComplete) }
+        val nowComplete = !milestone.isComplete
+        viewModelScope.launch { repository.setComplete(milestone, nowComplete) }
+        val app = getApplication<Application>()
+        if (nowComplete) {
+            ReminderScheduler.cancel(app, milestone.id)
+        } else if (milestone.reminderEnabled) {
+            ReminderScheduler.schedule(app, milestone.id, milestone.dueDate)
+        }
     }
 
     fun delete(milestone: Milestone) {
+        ReminderScheduler.cancel(getApplication<Application>(), milestone.id)
         viewModelScope.launch { repository.delete(milestone) }
     }
 }

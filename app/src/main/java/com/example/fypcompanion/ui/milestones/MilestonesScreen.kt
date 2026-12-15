@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
@@ -36,11 +37,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.fypcompanion.data.Milestone
+import com.example.fypcompanion.reminders.CalendarHelper
 import com.example.fypcompanion.util.ProgressCalculator
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -59,6 +62,7 @@ fun MilestonesScreen(viewModel: MilestoneViewModel = viewModel()) {
     val milestones by viewModel.milestones.collectAsStateWithLifecycle()
     val progress by viewModel.progressPercent.collectAsStateWithLifecycle()
     val overdue by viewModel.overdueCount.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     var showAddDialog by remember { mutableStateOf(false) }
 
     Scaffold(
@@ -98,6 +102,11 @@ fun MilestonesScreen(viewModel: MilestoneViewModel = viewModel()) {
                         MilestoneRow(
                             milestone = milestone,
                             onToggle = { viewModel.toggleComplete(milestone) },
+                            onAddToCalendar = {
+                                CalendarHelper.addToCalendar(
+                                    context, milestone.title, milestone.description, milestone.dueDate
+                                )
+                            },
                             onDelete = { viewModel.delete(milestone) }
                         )
                     }
@@ -121,6 +130,7 @@ fun MilestonesScreen(viewModel: MilestoneViewModel = viewModel()) {
 private fun MilestoneRow(
     milestone: Milestone,
     onToggle: () -> Unit,
+    onAddToCalendar: () -> Unit,
     onDelete: () -> Unit
 ) {
     val isOverdue = ProgressCalculator.isOverdue(
@@ -153,6 +163,9 @@ private fun MilestoneRow(
                     else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+        }
+        IconButton(onClick = onAddToCalendar) {
+            Icon(Icons.Filled.DateRange, contentDescription = "Add ${milestone.title} to calendar")
         }
         IconButton(onClick = onDelete) {
             Icon(Icons.Filled.Delete, contentDescription = "Delete ${milestone.title}")
