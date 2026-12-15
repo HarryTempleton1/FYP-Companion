@@ -14,4 +14,10 @@ object RiskRating {
         score >= 8 -> Severity.MEDIUM
         else -> Severity.LOW
     }
+
+    /** How many of the given risk scores fall in each severity band (zero if none). */
+    fun countBySeverity(scores: List<Int>): Map<Severity, Int> {
+        val counts = scores.groupingBy { severity(it) }.eachCount()
+        return Severity.entries.associateWith { counts[it] ?: 0 }
+    }
 }

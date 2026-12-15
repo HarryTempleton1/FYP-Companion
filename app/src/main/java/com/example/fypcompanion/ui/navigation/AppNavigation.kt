@@ -24,6 +24,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.example.fypcompanion.ui.dashboard.DashboardScreen
 import com.example.fypcompanion.ui.meetings.MeetingsScreen
 import com.example.fypcompanion.ui.milestones.MilestonesScreen
 import com.example.fypcompanion.ui.more.MoreScreen
@@ -83,7 +84,7 @@ fun AppNavigation() {
             startDestination = "dashboard",
             modifier = Modifier.padding(innerPadding)
         ) {
-            composable("dashboard") { PlaceholderScreen("Dashboard") }
+            composable("dashboard") { DashboardScreen(onOpenProfile = { navController.navigate("profile") }) }
             composable("milestones") { MilestonesScreen() }
             composable("meetings") { MeetingsScreen() }
             composable("notes") { NotesScreen() }
